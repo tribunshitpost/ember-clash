@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Clash — Two-Player Fighting Game</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720" aria-label="Ember Clash fighting game"></canvas>
+
+  <!-- Menu -->
+  <div id="overlay-menu" class="overlay">
+    <button id="btn-start" class="btn" type="button">▶&nbsp; START GAME</button>
+    <button id="btn-sound" class="btn ghost small" type="button">🔊 Sound on</button>
+  </div>
+
+  <!-- Fighter select -->
+  <div id="overlay-select" class="overlay hidden">
+    <button id="btn-fight" class="btn" type="button">⚔&nbsp; FIGHT!</button>
+  </div>
+
+  <!-- Fight touch controls -->
+  <div id="overlay-fight" class="overlay hidden">
+    <div class="touch-cluster" id="cluster-p1">
+      <button id="btn-p1-left" class="touch-btn" type="button">◀<span class="key">A</span></button>
+      <button id="btn-p1-right" class="touch-btn" type="button">▶<span class="key">D</span></button>
+      <button id="btn-p1-light" class="touch-btn" type="button">✦<span class="key">F</span></button>
+      <button id="btn-p1-heavy" class="touch-btn" type="button">⚔<span class="key">G</span></button>
+      <button id="btn-p1-special" class="touch-btn special" type="button">🔥<span class="key">H</span></button>
+    </div>
+    <div class="touch-cluster" id="cluster-p2">
+      <button id="btn-p2-special" class="touch-btn special" type="button">⚡<span class="key">;</span></button>
+      <button id="btn-p2-heavy" class="touch-btn" type="button">⚔<span class="key">L</span></button>
+      <button id="btn-p2-light" class="touch-btn" type="button">✦<span class="key">K</span></button>
+      <button id="btn-p2-right" class="touch-btn" type="button">▶<span class="key">→</span></button>
+      <button id="btn-p2-left" class="touch-btn" type="button">◀<span class="key">←</span></button>
+    </div>
+  </div>
+
+  <!-- Victory -->
+  <div id="overlay-over" class="overlay hidden">
+    <button id="btn-rematch" class="btn" type="button">↻&nbsp; REMATCH</button>
+    <button id="btn-menu" class="btn ghost" type="button">MENU</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+/* EMBER CLASH — style.css
+   One clear job: page layout and the DOM buttons. The game itself is drawn on
+   the canvas; this file only frames it and makes the buttons thumb-friendly. */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: #120a1e;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f2ecff;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 12px;
+}
+
+#wrap {
+  position: relative;
+  width: min(1280px, 100%);
+  aspect-ratio: 16 / 9;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 0 60px rgba(255, 90, 42, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: #1a0f2e;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---- overlay rows ------------------------------------------------------ */
+
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.overlay .btn,
+.overlay .touch-btn {
+  pointer-events: auto;
+}
+
+#overlay-menu {
+  bottom: 2%;
+}
+
+#overlay-select {
+  bottom: 6%;
+}
+
+#overlay-over {
+  bottom: 8%;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: linear-gradient(180deg, #ff7a1a, #e63e00);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  padding: 12px 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn.small {
+  font-size: 15px;
+  padding: 8px 16px;
+}
+
+#overlay-menu .btn.small {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---- fight touch buttons ------------------------------------------------ */
+
+#overlay-fight {
+  top: 0;
+  bottom: 0;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 14px 14px;
+}
+
+.touch-cluster {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.touch-btn {
+  font-family: inherit;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(20, 10, 40, 0.55);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn:active {
+  background: rgba(255, 122, 26, 0.7);
+}
+
+.touch-btn.special {
+  background: rgba(122, 92, 255, 0.55);
+}
+
+.touch-btn.special:active {
+  background: rgba(122, 92, 255, 0.85);
+}
+
+.touch-btn .key {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+@media (max-width: 700px) {
+  .touch-btn {
+    width: 46px;
+    height: 46px;
+    font-size: 13px;
+  }
+
+  .btn {
+    font-size: 16px;
+    padding: 10px 20px;
+  }
+}
