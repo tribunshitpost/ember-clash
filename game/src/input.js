@@ -1,66 +1,79 @@
-// EMBER CLASH — input.js
-// One clear job: turn keyboards and on-screen buttons into one clean question:
-// "is this action held right now, and was it just pressed?" Both fighters read
-// the same shape, so P1 (keys) and P2 (keys) and mouse buttons stay in sync.
+// WAYANG DUEL — input: keyboard for both players plus on-screen touch buttons.
+// Every button on the page writes into the same held/pressed sets the fight reads,
+// so keyboard and mouse drive one game.
 
-const held = new Set();
-const justPressed = new Set();
-const virtual = new Set(); // keys held through on-screen buttons
+import { CONTROLS } from './config.js';
 
-// Keys the page must never scroll on: arrows and space.
-const SWALLOW = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
+export class Input {
+  constructor() {
+    this.held = new Set();
+    this.pressed = new Set();
+    this.onPause = null;
+    this.onAnyKey = null;
+    window.addEventListener('keydown', (event) => {
+      if (event.repeat) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
+      this.held.add(event.code);
+      this.pressed.add(event.code);
+      if (this.onAnyKey) this.onAnyKey(event.code);
+      if ((event.code === 'KeyP' || event.code === 'Escape') && this.onPause) this.onPause();
+    });
+    window.addEventListener('keyup', (event) => {
+      this.held.delete(event.code);
+    });
+    window.addEventListener('blur', () => {
+      this.held.clear();
+    });
+  }
 
-export function initInput() {
-  window.addEventListener('keydown', (e) => {
-    if (SWALLOW.has(e.code)) e.preventDefault();
-    if (!e.repeat) {
-      held.add(e.code);
-      justPressed.add(e.code);
-    }
-  });
-  window.addEventListener('keyup', (e) => held.delete(e.code));
-  window.addEventListener('blur', () => {
-    held.clear();
-    virtual.clear();
-  });
+  /** Bind an on-screen button (by element id) to a key code. */
+  bindButton(elementId, code) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const down = (event) => {
+      event.preventDefault();
+      this.held.add(code);
+      this.pressed.add(code);
+      if (this.onAnyKey) this.onAnyKey(code);
+    };
+    const up = (event) => {
+      event.preventDefault();
+      this.held.delete(code);
+    };
+    element.addEventListener('pointerdown', down);
+    element.addEventListener('pointerup', up);
+    element.addEventListener('pointerleave', up);
+    element.addEventListener('pointercancel', up);
+  }
+
+  bindPlayerButtons(prefix, scheme) {
+    this.bindButton(`${prefix}-left`, scheme.left);
+    this.bindButton(`${prefix}-right`, scheme.right);
+    this.bindButton(`${prefix}-jump`, scheme.jump);
+    this.bindButton(`${prefix}-block`, scheme.block);
+    this.bindButton(`${prefix}-jab`, scheme.jab);
+    this.bindButton(`${prefix}-heavy`, scheme.heavy);
+    this.bindButton(`${prefix}-special`, scheme.special);
+    this.bindButton(`${prefix}-dash`, scheme.dash);
+  }
+
+  /** The held state of one player's scheme this frame. */
+  playerState(scheme) {
+    return {
+      left: this.held.has(scheme.left),
+      right: this.held.has(scheme.right),
+      jump: this.held.has(scheme.jump),
+      block: this.held.has(scheme.block),
+      jab: this.pressed.has(scheme.jab),
+      heavy: this.pressed.has(scheme.heavy),
+      special: this.pressed.has(scheme.special),
+      dash: this.pressed.has(scheme.dash),
+    };
+  }
+
+  endFrame() {
+    this.pressed.clear();
+  }
 }
 
-// On-screen buttons call these: press/release a virtual key.
-export function virtualDown(code) {
-  virtual.add(code);
-  held.add(code);
-  justPressed.add(code);
-}
-
-export function virtualUp(code) {
-  virtual.delete(code);
-  held.delete(code);
-}
-
-export function isDown(code) {
-  return held.has(code);
-}
-
-export function wasPressed(code) {
-  return justPressed.has(code);
-}
-
-// Call once per frame, after the game has read the inputs.
-export function endFrame() {
-  justPressed.clear();
-}
-
-// Read a fighter's key map into plain booleans the combat code can use.
-export function readFighter(map, facing) {
-  const toward = facing > 0 ? map.right : map.left;
-  const away = facing > 0 ? map.left : map.right;
-  return {
-    toward: isDown(toward),
-    away: isDown(away),
-    jump: wasPressed(map.jump),
-    block: isDown(map.block) || isDown(away),
-    light: wasPressed(map.light),
-    heavy: wasPressed(map.heavy),
-    special: wasPressed(map.special),
-  };
-}
+export { CONTROLS };

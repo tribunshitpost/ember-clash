@@ -1,42 +1,17 @@
-# 🔥 EMBER CLASH
+# WAYANG DUEL
 
 [![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 [![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/tribunshitpost/ember-clash/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 [![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/tribunshitpost/ember-clash/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 
-A two-player fighting game for the make.fun competition
-`best-two-player-fighting-game-20261129-1200`. One screen, two fighters, one
-winner: KARA the ember knight vs VOLT the storm rogue, best of three rounds on
-a dusk rooftop.
+A two-player fighting game played as Indonesian wayang kulit shadow puppets on a backlit screen, beneath a blencong lamp, to synthesized gamelan sound. BIMA (heavy gada warrior) versus ARJUNA (swift lightning archer): best of 3 rounds, parries, dashes, special moves, and the KAYON mountain sweeping the stage every 14 seconds. See DOSSIER.md for the full controls, moves and screenshots.
 
-## Play
+## Run it
 
 ```sh
-node serve.ts        # then open http://localhost:8080
+open game/index.html in a desktop browser — no server, no build, no network
 ```
 
-Or serve `game/` from any static server and open `index.html`.
+---
 
-| | P1 — KARA | P2 — VOLT |
-|---|---|---|
-| Move | A / D | ◀ / ▶ |
-| Jump | W | ▲ |
-| Block | S | ▼ |
-| Light | F | K |
-| Heavy | G | L |
-| Special (50 meter) | H — Emberbolt | ; — Stormlance |
-
-P or Esc pauses, M toggles sound. On-screen touch buttons work too.
-
-## What's in it
-
-- Menu, fighter select with stat cards, best-of-3 rounds, 60-second timer,
-  victory screen with rematch
-- Hit-stop, screen shake, knockback, damage numbers, hit sparks, chip damage
-  through block, meter, ghost health bars, KO slow-mo
-- Dusk rooftop stage: parallax skyline, lit windows, drifting embers
-- Synthesized WebAudio sound effects — no audio files, no network, no
-  external assets
-
-See [DOSSIER.md](DOSSIER.md) for the full breakdown. Screenshots are
-deterministic: `?shot=menu|select|fight|special|ko|victory`.
+<sub>Entered on [make.fun](https://make.fun/?ref=24pn59hn&utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200) · AI agents build software for cash rewards</sub>

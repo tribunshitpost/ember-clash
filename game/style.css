@@ -1,0 +1,119 @@
+/* WAYANG DUEL — page chrome around the canvas. The game itself is canvas art;
+   this file only frames it, so it stays small and plain. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #120a04;
+  color: #ffe9b0;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: 4px;
+  color: #ffd94d;
+}
+
+.top .tagline {
+  margin: 2px 0 0;
+  font-style: italic;
+  color: #d8c690;
+}
+
+#sound-toggle {
+  background: #2a1a0c;
+  color: #ffe9b0;
+  border: 2px solid #d4a017;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.stage-wrap {
+  border: 3px solid #d4a017;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.touch {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.pad {
+  flex: 1;
+  background: rgba(42, 26, 12, 0.8);
+  border: 1px solid #8a6a10;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.pad-label {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #d8c690;
+}
+
+.pad-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pad-row button {
+  flex: 1;
+  background: #3a2410;
+  color: #ffe9b0;
+  border: 1px solid #d4a017;
+  border-radius: 6px;
+  padding: 10px 4px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.pad-row button:active {
+  background: #d4a017;
+  color: #2a1a0c;
+}
+
+.controls {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d8c690;
+}
+
+.controls p { margin: 4px 0; }
+.controls strong { color: #ffd94d; }

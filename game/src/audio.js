@@ -1,78 +1,110 @@
-// EMBER CLASH — audio.js
-// One clear job: every sound the game makes, synthesized with WebAudio. No audio
-// files, no network: oscillators and filtered noise only. Created lazily on the
-// first user gesture, so browsers never block it.
+// WAYANG DUEL — synthesized gamelan sound. No audio files, no network:
+// every sound is built from WebAudio oscillators and filtered noise,
+// the way a gamelan is built from bronze, bamboo and skin.
 
-let ctx = null;
-let enabled = true;
+export class Gamelan {
+  constructor() {
+    this.context = null;
+    this.master = null;
+    this.enabled = true;
+  }
 
-export function setSoundEnabled(on) {
-  enabled = on;
-}
+  unlock() {
+    if (this.context) {
+      if (this.context.state === 'suspended') void this.context.resume();
+      return;
+    }
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    this.context = new AudioContext();
+    this.master = this.context.createGain();
+    this.master.gain.value = 0.4;
+    this.master.connect(this.context.destination);
+  }
 
-export function isSoundEnabled() {
-  return enabled;
-}
+  tone(frequency, seconds, type, volume, when = 0) {
+    if (!this.context || !this.enabled) return;
+    const t0 = this.context.currentTime + when;
+    const osc = this.context.createOscillator();
+    const gain = this.context.createGain();
+    osc.type = type;
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(volume, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + seconds);
+    osc.connect(gain);
+    gain.connect(this.master);
+    osc.start(t0);
+    osc.stop(t0 + seconds + 0.05);
+  }
 
-function audio() {
-  if (!enabled) return null;
-  try {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') void ctx.resume();
-    return ctx;
-  } catch {
-    return null;
+  noise(seconds, filterFrequency, volume, when = 0) {
+    if (!this.context || !this.enabled) return;
+    const t0 = this.context.currentTime + when;
+    const length = Math.max(1, Math.floor(this.context.sampleRate * seconds));
+    const buffer = this.context.createBuffer(1, length, this.context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const source = this.context.createBufferSource();
+    source.buffer = buffer;
+    const filter = this.context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = filterFrequency;
+    const gain = this.context.createGain();
+    gain.gain.value = volume;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+    source.start(t0);
+  }
+
+  /** A kenong knock: the bright bronze ping of a landed hit. */
+  hit() {
+    this.tone(660, 0.12, 'triangle', 0.25);
+    this.tone(990, 0.09, 'sine', 0.15);
+  }
+
+  /** A heavy blow: low drum plus bronze. */
+  heavy() {
+    this.noise(0.16, 500, 0.5);
+    this.tone(180, 0.2, 'sine', 0.4);
+    this.tone(540, 0.1, 'triangle', 0.2);
+  }
+
+  /** A blocked strike: a dry wooden clack. */
+  block() {
+    this.tone(320, 0.05, 'square', 0.14);
+    this.noise(0.05, 2400, 0.2);
+  }
+
+  /** A perfect parry: a bright rising chime. */
+  parry() {
+    this.tone(523, 0.14, 'sine', 0.25);
+    this.tone(784, 0.2, 'sine', 0.25, 0.05);
+    this.tone(1046, 0.26, 'sine', 0.2, 0.1);
+  }
+
+  /** A kendang drum roll: the Kayon warning. */
+  drumRoll() {
+    this.noise(0.12, 700, 0.45);
+    this.noise(0.12, 700, 0.4, 0.14);
+    this.noise(0.18, 700, 0.5, 0.28);
+  }
+
+  /** A gong: the deep bronze voice of a round and of a knockout. */
+  gong() {
+    this.tone(98, 2.2, 'sine', 0.5);
+    this.tone(147, 1.6, 'sine', 0.3);
+    this.tone(196, 1.1, 'sine', 0.18);
+    this.tone(294, 0.8, 'sine', 0.1);
+  }
+
+  /** A short UI tick for menus and selection. */
+  tick() {
+    this.tone(880, 0.05, 'sine', 0.18);
+  }
+
+  /** A jump whoosh: filtered noise rising. */
+  jump() {
+    this.noise(0.14, 1600, 0.16);
   }
 }
-
-// A short pitched blip: the body of most effects.
-function tone(freq, dur, type, vol, slideTo) {
-  const ac = audio();
-  if (!ac) return;
-  const t = ac.currentTime;
-  const osc = ac.createOscillator();
-  const gain = ac.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t);
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
-  gain.gain.setValueAtTime(vol, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(gain).connect(ac.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.02);
-}
-
-// A burst of filtered noise: the impact of a hit, a block, a landing.
-function noise(dur, vol, filterFreq) {
-  const ac = audio();
-  if (!ac) return;
-  const t = ac.currentTime;
-  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
-  const buf = ac.createBuffer(1, len, ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  const src = ac.createBufferSource();
-  src.buffer = buf;
-  const filter = ac.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = filterFreq;
-  const gain = ac.createGain();
-  gain.gain.setValueAtTime(vol, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(filter).connect(gain).connect(ac.destination);
-  src.start(t);
-}
-
-export const sfx = {
-  uiMove() { tone(520, 0.05, 'square', 0.05); },
-  uiConfirm() { tone(660, 0.07, 'square', 0.07); tone(990, 0.09, 'square', 0.06); },
-  jump() { tone(280, 0.12, 'sine', 0.08, 560); },
-  swing() { noise(0.09, 0.10, 2400); },
-  hitLight() { noise(0.08, 0.22, 1800); tone(180, 0.08, 'square', 0.12, 90); },
-  hitHeavy() { noise(0.16, 0.32, 1200); tone(120, 0.16, 'square', 0.20, 55); },
-  block() { tone(320, 0.06, 'square', 0.10); noise(0.05, 0.12, 3200); },
-  special() { tone(240, 0.28, 'sawtooth', 0.12, 980); noise(0.2, 0.10, 4000); },
-  ko() { tone(90, 0.7, 'sawtooth', 0.25, 38); noise(0.5, 0.30, 700); },
-  round() { tone(440, 0.12, 'square', 0.10); tone(660, 0.18, 'square', 0.10); },
-  win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.12), i * 110)); },
-};
